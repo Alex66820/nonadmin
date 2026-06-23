@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mon Admin">
+<meta name="theme-color" content="#1a1c1e">
+<title>Mon Admin</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
+
+:root {
+  --bg: #1a1c1e;
+  --surface: #22262b;
+  --surface2: #2a2f35;
+  --border: #333940;
+  --border2: #404850;
+  --text: #e8eaed;
+  --muted: #7a8290;
+  --urgent: #e05252;
+  --warning: #e09a30;
+  --ok: #4caf82;
+  --blue: #5b9bd5;
+  --purple: #9b7fcc;
+  --mono: 'IBM Plex Mono', monospace;
+  --sans: 'IBM Plex Sans', sans-serif;
+  --radius: 10px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 15px;
+  height: 100%;
+  overscroll-behavior: none;
+}
+
+body { padding-bottom: 70px; }
+
+/* ── HEADER ── */
+header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 16px;
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+header h1 {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--ok);
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.date-now {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.icon-btn {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 16px;
+  padding: 5px 8px;
+  line-height: 1;
+  transition: all 0.15s;
+}
+.icon-btn:hover { border-color: var(--ok); color: var(--ok); }
+
+/* ── BOTTOM NAV ── */
+.bottom-nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: flex;
+  z-index: 200;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.nav-btn {
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  flex: 1;
+  font-family: var(--sans);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  padding: 8px 2px 6px;
+  text-transform: uppercase;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  transition: color 0.15s;
+  position: relative;
+}
+.nav-btn.active { color: var(--ok); }
+.nav-btn .nav-icon { font-size: 18px; line-height: 1; }
+.nav-badge {
+  position: absolute;
+  top: 4px;
+  right: calc(50% - 14px);
+  background: var(--urgent);
+  border-radius: 10px;
+  color: white;
+  font-size: 9px;
+  font-weight: 700;
+  min-width: 15px;
+  padding: 1px 3px;
+  text-align: center;
+}
+
+/* ── SECTIONS ── */
+.section { display: none; padding: 14px; }
+.section.active { display: block; }
+
+.section-title {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+/* ── CARDS ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 10px;
+  overflow: hidden;
+  transition: border-color 0.15s;
+}
+.card.done-card { opacity: 0.35; }
+
+.card-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 13px;
+  cursor: pointer;
+}
+
+.priority-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 5px;
+}
+.dot-urgent { background: var(--urgent); box-shadow: 0 0 6px rgba(224,82,82,0.5); }
+.dot-warning { background: var(--warning); }
+.dot-ok { background: var(--ok); }
+.dot-blue { background: var(--blue); }
+.dot-purple { background: var(--purple); }
+
+.card-main { flex: 1; min-width: 0; }
+.card-title { font-weight: 500; font-size: 14px; margin-bottom: 4px; line-height: 1.3; }
+.card-meta { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+
+.tag {
+  font-family: var(--mono);
+  font-size: 10px;
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+.tag-urgent { background: rgba(224,82,82,0.15); color: var(--urgent); }
+.tag-warning { background: rgba(224,154,48,0.15); color: var(--warning); }
+.tag-ok { background: rgba(76,175,130,0.15); color: var(--ok); }
+.tag-blue { background: rgba(91,155,213,0.15); color: var(--blue); }
+.tag-purple { background: rgba(155,127,204,0.15); color: var(--purple); }
+.tag-muted { background: var(--surface2); color: var(--muted); }
+.card-date { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+
+.card-chevron { color: var(--muted); font-size: 12px; margin-top: 4px; flex-shrink: 0; transition: transform 0.2s; }
+.card-chevron.open { transform: rotate(180deg); }
+
+/* ── CARD BODY ── */
+.card-body { display: none; border-top: 1px solid var(--border); }
+.card-body.open { display: block; }
+
+.card-body-inner { padding: 12px 13px; }
+
+.card-body textarea {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 13px;
+  line-height: 1.5;
+  padding: 9px 10px;
+  resize: vertical;
+  min-height: 65px;
+}
+.card-body textarea:focus { border-color: var(--ok); outline: none; }
+
+/* ── CARD ACTIONS ── */
+.card-actions {
+  display: flex;
+  gap: 6px;
+  padding: 8px 13px 12px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--border);
+}
+
+.btn {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--muted);
+  cursor: pointer;
+  font-family: var(--sans);
+  font-size: 12px;
+  padding: 6px 10px;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.btn:hover { border-color: var(--text); color: var(--text); }
+.btn-done { border-color: rgba(76,175,130,0.4); color: var(--ok); }
+.btn-done:hover { background: rgba(76,175,130,0.1); }
+.btn-del:hover { border-color: var(--urgent); color: var(--urgent); }
+.btn-attach { border-color: rgba(91,155,213,0.4); color: var(--blue); }
+.btn-attach:hover { background: rgba(91,155,213,0.1); }
+
+/* ── ATTACHMENTS ── */
+.attachments-area { margin-top: 10px; }
+.attachments-title {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 7px;
+}
+.attachments-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.attachment-thumb {
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  aspect-ratio: 1;
+  background: var(--bg);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.attachment-thumb img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+}
+.attachment-thumb .file-icon { font-size: 24px; }
+.attachment-thumb .file-name {
+  font-size: 9px;
+  color: var(--muted);
+  padding: 2px 4px;
+  text-align: center;
+  word-break: break-all;
+  max-width: 100%;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.attachment-del {
+  position: absolute;
+  top: 2px; right: 2px;
+  background: rgba(224,82,82,0.85);
+  border: none;
+  border-radius: 50%;
+  color: white;
+  cursor: pointer;
+  font-size: 10px;
+  width: 18px; height: 18px;
+  display: flex; align-items: center; justify-content: center;
+  line-height: 1;
+}
+
+.attach-input { display: none; }
+.btn-add-attach {
+  background: none;
+  border: 1px dashed var(--border2);
+  border-radius: 6px;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 12px;
+  font-family: var(--sans);
+  padding: 7px 12px;
+  transition: all 0.15s;
+  width: 100%;
+}
+.btn-add-attach:hover { border-color: var(--blue); color: var(--blue); }
+
+/* ── LIGHTBOX ── */
+#lightbox {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.92);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 12px;
+}
+#lightbox.open { display: flex; }
+#lightbox img { max-width: 95vw; max-height: 80vh; border-radius: 8px; object-fit: contain; }
+#lightbox-close {
+  position: absolute;
+  top: 16px; right: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  color: var(--text);
+  cursor: pointer;
+  font-size: 18px;
+  width: 36px; height: 36px;
+  display: flex; align-items: center; justify-content: center;
+}
+#lightbox-filename {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ── ADD FORM ── */
+.add-form {
+  background: var(--surface);
+  border: 1px dashed var(--border2);
+  border-radius: var(--radius);
+  padding: 13px;
+  margin-top: 12px;
+  display: none;
+}
+.add-form.open { display: block; }
+
+.add-form input,
+.add-form select,
+.add-form textarea {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 13px;
+  margin-bottom: 8px;
+  padding: 9px 11px;
+}
+.add-form input:focus,
+.add-form select:focus,
+.add-form textarea:focus { border-color: var(--ok); outline: none; }
+.add-form select option { background: var(--surface2); }
+.add-form textarea { min-height: 55px; resize: vertical; }
+.form-row { display: flex; gap: 8px; }
+.form-row > * { flex: 1; }
+
+.btn-submit {
+  background: rgba(76,175,130,0.12);
+  border: 1px solid var(--ok);
+  border-radius: 6px;
+  color: var(--ok);
+  cursor: pointer;
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 10px;
+  width: 100%;
+  transition: background 0.15s;
+}
+.btn-submit:hover { background: rgba(76,175,130,0.22); }
+
+.toggle-add {
+  background: none;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  color: var(--muted);
+  cursor: pointer;
+  font-family: var(--sans);
+  font-size: 13px;
+  margin-top: 8px;
+  padding: 10px;
+  width: 100%;
+  transition: all 0.15s;
+}
+.toggle-add:hover { border-color: var(--ok); color: var(--ok); }
+
+/* ── OVERVIEW ── */
+.overview-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 10px;
+  text-align: center;
+}
+.stat-number { font-family: var(--mono); font-size: 30px; font-weight: 600; line-height: 1; margin-bottom: 4px; }
+.stat-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.stat-urgent .stat-number { color: var(--urgent); }
+.stat-warning .stat-number { color: var(--warning); }
+.stat-ok .stat-number { color: var(--ok); }
+.stat-blue .stat-number { color: var(--blue); }
+
+.upcoming-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  gap: 8px;
+}
+.upcoming-item:last-child { border-bottom: none; }
+.upcoming-name { flex: 1; min-width: 0; }
+.upcoming-date { font-family: var(--mono); font-size: 11px; color: var(--muted); flex-shrink: 0; }
+
+/* ── EMPTY ── */
+.empty { text-align: center; padding: 36px 20px; color: var(--muted); font-size: 13px; }
+.empty-icon { font-size: 26px; margin-bottom: 8px; }
+
+/* ── SHOW DONE ── */
+.show-done-btn {
+  background: none; border: none;
+  color: var(--muted); cursor: pointer;
+  font-size: 12px; font-family: var(--sans);
+  padding: 8px 0; text-decoration: underline;
+  display: block; margin-top: 4px;
+}
+
+/* ── TOAST ── */
+#toast {
+  position: fixed;
+  bottom: 80px; left: 50%; transform: translateX(-50%);
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 20px;
+  color: var(--text);
+  font-size: 13px;
+  padding: 9px 18px;
+  white-space: nowrap;
+  z-index: 500;
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+#toast.show { opacity: 1; }
+
+/* ── MODAL (export/import) ── */
+#modal-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.7);
+  z-index: 300;
+  align-items: flex-end;
+  justify-content: center;
+}
+#modal-overlay.open { display: flex; }
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 16px 16px 0 0;
+  padding: 20px 16px 30px;
+  width: 100%;
+  max-width: 500px;
+}
+.modal h2 { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+.modal p { font-size: 13px; color: var(--muted); margin-bottom: 14px; line-height: 1.5; }
+.modal-btns { display: flex; flex-direction: column; gap: 8px; }
+.modal-btn {
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  color: var(--text);
+  cursor: pointer;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 500;
+  padding: 13px;
+  text-align: left;
+  transition: border-color 0.15s;
+  display: flex; align-items: center; gap: 10px;
+}
+.modal-btn:hover { border-color: var(--ok); }
+.modal-btn .micon { font-size: 20px; }
+.modal-cancel {
+  background: none; border: none;
+  color: var(--muted); cursor: pointer;
+  font-family: var(--sans); font-size: 13px;
+  margin-top: 6px; padding: 10px;
+  text-align: center; width: 100%;
+}
+
+/* ── INSTALL BANNER ── */
+#install-banner {
+  display: none;
+  background: rgba(76,175,130,0.08);
+  border: 1px solid rgba(76,175,130,0.25);
+  border-radius: var(--radius);
+  margin: 12px 14px 0;
+  padding: 11px 13px;
+  align-items: center;
+  gap: 10px;
+}
+#install-banner.show { display: flex; }
+#install-banner p { flex: 1; font-size: 13px; color: var(--text); line-height: 1.4; }
+.btn-install {
+  background: var(--ok);
+  border: none;
+  border-radius: 6px;
+  color: #1a1c1e;
+  cursor: pointer;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 7px 12px;
+  white-space: nowrap;
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <h1>📋 Mon Admin</h1>
+  <div class="header-right">
+    <span class="date-now" id="dateNow"></span>
+    <button class="icon-btn" onclick="openModal()" title="Exporter / Importer">⇅</button>
+  </div>
+</header>
+
+<!-- INSTALL BANNER -->
+<div id="install-banner">
+  <p>Installe l'appli sur cet appareil pour l'utiliser hors connexion.</p>
+  <button class="btn-install" id="btn-install">Installer</button>
+</div>
+
+<!-- SECTIONS -->
+<div class="section active" id="section-overview">
+  <div class="overview-grid">
+    <div class="stat-card stat-urgent"><div class="stat-number" id="stat-urgent">0</div><div class="stat-label">Urgents</div></div>
+    <div class="stat-card stat-warning"><div class="stat-number" id="stat-warning">0</div><div class="stat-label">À surveiller</div></div>
+    <div class="stat-card stat-blue"><div class="stat-number" id="stat-total">0</div><div class="stat-label">Total actifs</div></div>
+    <div class="stat-card stat-ok"><div class="stat-number" id="stat-done">0</div><div class="stat-label">Réglés</div></div>
+  </div>
+  <div class="section-title">Échéances — 30 prochains jours</div>
+  <div class="card"><div style="padding:12px 13px"><div id="upcomingList"><div class="empty"><div class="empty-icon">📅</div>Ajoute tes éléments dans les autres onglets</div></div></div></div>
+</div>
+
+<div class="section" id="section-rdv">
+  <div class="section-title">Rendez-vous &amp; actions urgentes</div>
+  <div id="list-rdv"></div>
+  <button class="toggle-add" onclick="toggleForm('form-rdv')">+ Ajouter</button>
+  <div class="add-form" id="form-rdv">
+    <input type="text" id="rdv-title" placeholder="Ex : RDV médecin, Appeler CAF…">
+    <div class="form-row">
+      <input type="date" id="rdv-date">
+      <select id="rdv-priority">
+        <option value="urgent">🔴 Urgent</option>
+        <option value="warning" selected>🟡 Bientôt</option>
+        <option value="ok">🟢 En attente</option>
+      </select>
+    </div>
+    <textarea id="rdv-notes" placeholder="Notes (lieu, contact, infos…)"></textarea>
+    <button class="btn-submit" onclick="addItem('rdv')">Ajouter</button>
+  </div>
+</div>
+
+<div class="section" id="section-factures">
+  <div class="section-title">Factures à payer</div>
+  <div id="list-factures"></div>
+  <button class="toggle-add" onclick="toggleForm('form-factures')">+ Ajouter une facture</button>
+  <div class="add-form" id="form-factures">
+    <input type="text" id="factures-title" placeholder="Ex : EDF, Assurance, Eau…">
+    <div class="form-row">
+      <input type="date" id="factures-date">
+      <input type="text" id="factures-montant" placeholder="Montant €">
+    </div>
+    <select id="factures-priority">
+      <option value="urgent">🔴 Relance déjà reçue</option>
+      <option value="warning" selected>🟡 À payer avant échéance</option>
+      <option value="ok">🟢 Pas pressé</option>
+    </select>
+    <textarea id="factures-notes" placeholder="Référence, numéro de dossier…"></textarea>
+    <button class="btn-submit" onclick="addItem('factures')">Ajouter</button>
+  </div>
+</div>
+
+<div class="section" id="section-relances">
+  <div class="section-title">Relances reçues</div>
+  <div id="list-relances"></div>
+  <button class="toggle-add" onclick="toggleForm('form-relances')">+ Ajouter une relance</button>
+  <div class="add-form" id="form-relances">
+    <input type="text" id="relances-title" placeholder="Ex : Trésor Public, SFR…">
+    <div class="form-row">
+      <input type="date" id="relances-date">
+      <input type="text" id="relances-montant" placeholder="Montant €">
+    </div>
+    <select id="relances-priority">
+      <option value="urgent">🔴 Mise en demeure</option>
+      <option value="warning" selected>🟡 1ère relance</option>
+      <option value="ok">🟢 Avertissement</option>
+    </select>
+    <textarea id="relances-notes" placeholder="Numéro de référence, interlocuteur…"></textarea>
+    <button class="btn-submit" onclick="addItem('relances')">Ajouter</button>
+  </div>
+</div>
+
+<div class="section" id="section-declarations">
+  <div class="section-title">Déclarations &amp; obligations</div>
+  <div id="list-declarations"></div>
+  <button class="toggle-add" onclick="toggleForm('form-declarations')">+ Ajouter une déclaration</button>
+  <div class="add-form" id="form-declarations">
+    <input type="text" id="declarations-title" placeholder="Ex : Déclaration CAF, Actualisation PE…">
+    <div class="form-row">
+      <input type="date" id="declarations-date">
+      <select id="declarations-recurrence">
+        <option value="">Ponctuel</option>
+        <option value="mensuelle">Mensuelle</option>
+        <option value="trimestrielle">Trimestrielle</option>
+        <option value="annuelle">Annuelle</option>
+      </select>
+    </div>
+    <select id="declarations-priority">
+      <option value="urgent">🔴 En retard</option>
+      <option value="warning" selected>🟡 Bientôt</option>
+      <option value="ok">🟢 OK</option>
+    </select>
+    <textarea id="declarations-notes" placeholder="N° allocataire, login, infos utiles…"></textarea>
+    <button class="btn-submit" onclick="addItem('declarations')">Ajouter</button>
+  </div>
+</div>
+
+<div class="section" id="section-justice">
+  <div class="section-title">Dossiers juridiques</div>
+  <div id="list-justice"></div>
+  <button class="toggle-add" onclick="toggleForm('form-justice')">+ Ajouter un dossier</button>
+  <div class="add-form" id="form-justice">
+    <input type="text" id="justice-title" placeholder="Intitulé de l'affaire">
+    <div class="form-row">
+      <input type="date" id="justice-date">
+      <select id="justice-priority">
+        <option value="urgent">🔴 Action requise</option>
+        <option value="warning" selected>🟡 En cours</option>
+        <option value="ok">🟢 En attente</option>
+        <option value="purple">🟣 Long terme</option>
+      </select>
+    </div>
+    <textarea id="justice-notes" placeholder="Interlocuteur, référence, dernière action, prochaine étape…"></textarea>
+    <button class="btn-submit" onclick="addItem('justice')">Ajouter</button>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="showSection('overview',this)"><span class="nav-icon">🏠</span>Accueil</button>
+  <button class="nav-btn" onclick="showSection('rdv',this)" id="nav-rdv"><span class="nav-icon">📅</span>RDV</button>
+  <button class="nav-btn" onclick="showSection('factures',this)" id="nav-factures"><span class="nav-icon">💶</span>Factures</button>
+  <button class="nav-btn" onclick="showSection('relances',this)" id="nav-relances"><span class="nav-icon">⚠️</span>Relances</button>
+  <button class="nav-btn" onclick="showSection('declarations',this)" id="nav-declarations"><span class="nav-icon">📝</span>Déclar.</button>
+  <button class="nav-btn" onclick="showSection('justice',this)" id="nav-justice"><span class="nav-icon">⚖️</span>Justice</button>
+</nav>
+
+<!-- LIGHTBOX -->
+<div id="lightbox">
+  <button id="lightbox-close" onclick="closeLightbox()">✕</button>
+  <img id="lightbox-img" src="" alt="">
+  <div id="lightbox-filename"></div>
+</div>
+
+<!-- MODAL EXPORT/IMPORT -->
+<div id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal">
+    <h2>Sauvegarde &amp; transfert</h2>
+    <p>Exporte pour sauvegarder ou transférer sur un autre appareil. Importe pour restaurer une sauvegarde.</p>
+    <div class="modal-btns">
+      <button class="modal-btn" onclick="exportData()"><span class="micon">📤</span><div><strong>Exporter</strong><br><span style="font-size:12px;color:var(--muted)">Télécharge un fichier de sauvegarde</span></div></button>
+      <button class="modal-btn" onclick="document.getElementById('import-input').click()"><span class="micon">📥</span><div><strong>Importer</strong><br><span style="font-size:12px;color:var(--muted)">Charge une sauvegarde existante</span></div></button>
+    </div>
+    <input type="file" id="import-input" accept=".json" style="display:none" onchange="importData(this)">
+    <button class="modal-cancel" onclick="closeModal()">Fermer</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════
+const SECTIONS = ['rdv','factures','relances','declarations','justice'];
+let data = {};
+let showDoneMap = {};
+let deferredInstall = null;
+
+const TAG_LABELS = {
+  rdv:          { urgent:'Urgent', warning:'Bientôt', ok:'En attente' },
+  factures:     { urgent:'Relance reçue', warning:'À payer', ok:'Pas pressé' },
+  relances:     { urgent:'Mise en demeure', warning:'1ère relance', ok:'Avertissement' },
+  declarations: { urgent:'En retard', warning:'Bientôt', ok:'OK' },
+  justice:      { urgent:'Action requise', warning:'En cours', ok:'En attente', purple:'Long terme' },
+};
+
+// ══════════════════════════════════════════
+// STORAGE
+// ══════════════════════════════════════════
+function loadData() {
+  try {
+    const saved = localStorage.getItem('monadmin_v2');
+    data = saved ? JSON.parse(saved) : {};
+  } catch(e) { data = {}; }
+  SECTIONS.forEach(s => { if (!data[s]) data[s] = []; });
+}
+
+function saveData() {
+  try { localStorage.setItem('monadmin_v2', JSON.stringify(data)); } catch(e) {
+    showToast('⚠️ Stockage plein — exporte une sauvegarde !');
+  }
+  renderAll();
+}
+
+// ══════════════════════════════════════════
+// DATE UTILS
+// ══════════════════════════════════════════
+function fmt(str) {
+  if (!str) return '';
+  const d = new Date(str + 'T12:00:00');
+  return d.toLocaleDateString('fr-FR', { day:'numeric', month:'short' });
+}
+
+function daysUntil(str) {
+  if (!str) return null;
+  const today = new Date(); today.setHours(0,0,0,0);
+  return Math.round((new Date(str+'T00:00:00') - today) / 86400000);
+}
+
+function effectivePriority(item) {
+  const d = daysUntil(item.date);
+  if (d === null) return item.priority;
+  if (d < 0 || d <= 7) return 'urgent';
+  if (d <= 30 && item.priority === 'ok') return 'warning';
+  return item.priority;
+}
+
+function dotClass(p)  { return { urgent:'dot-urgent', warning:'dot-warning', ok:'dot-ok', purple:'dot-purple' }[p] || 'dot-blue'; }
+function tagClass(p)  { return { urgent:'tag-urgent', warning:'tag-warning', ok:'tag-ok', purple:'tag-purple' }[p] || 'tag-blue'; }
+
+// ══════════════════════════════════════════
+// NAV
+// ══════════════════════════════════════════
+function showSection(name, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('section-' + name).classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+
+// ══════════════════════════════════════════
+// RENDER
+// ══════════════════════════════════════════
+function renderSection(s) {
+  const el = document.getElementById('list-' + s);
+  if (!el) return;
+  const items = data[s] || [];
+  const active = items.filter(i => !i.done);
+  const done   = items.filter(i => i.done);
+
+  if (!active.length && !done.length) {
+    el.innerHTML = `<div class="empty"><div class="empty-icon">✅</div>Rien ici pour l'instant</div>`;
+    return;
+  }
+
+  let html = '';
+  active.forEach((item, realIdx) => {
+    const ep = effectivePriority(item);
+    const days = daysUntil(item.date);
+    const tLabel = (TAG_LABELS[s] || {})[item.priority] || item.priority;
+    let dateTag = '';
+    if (item.date) {
+      if (days < 0)      dateTag = `<span class="tag tag-urgent">Retard ${Math.abs(days)}j</span>`;
+      else if (days === 0) dateTag = `<span class="tag tag-urgent">Aujourd'hui</span>`;
+      else if (days <= 3)  dateTag = `<span class="tag tag-urgent">Dans ${days}j</span>`;
+      else                 dateTag = `<span class="card-date">${fmt(item.date)}</span>`;
+    }
+    const extraTag = item.montant ? `<span class="tag tag-muted">${item.montant} €</span>` : '';
+    const recurTag = item.recurrence ? `<span class="tag tag-blue">${item.recurrence}</span>` : '';
+
+    // attachments thumbnails
+    const atts = item.attachments || [];
+    let attsHtml = '';
+    if (atts.length) {
+      attsHtml += `<div class="attachments-area"><div class="attachments-title">📎 Documents joints (${atts.length})</div><div class="attachments-grid">`;
+      atts.forEach((att, ai) => {
+        const isImg = att.type && att.type.startsWith('image/');
+        if (isImg) {
+          attsHtml += `<div class="attachment-thumb" onclick="openLightbox('${s}',${realIdx},${ai})">
+            <img src="${att.data}" alt="${att.name}">
+            <button class="attachment-del" onclick="delAttachment(event,'${s}',${realIdx},${ai})">✕</button>
+          </div>`;
+        } else {
+          const icon = att.type === 'application/pdf' ? '📄' : '📎';
+          attsHtml += `<div class="attachment-thumb">
+            <div class="file-icon">${icon}</div>
+            <div class="file-name">${att.name}</div>
+            <button class="attachment-del" onclick="delAttachment(event,'${s}',${realIdx},${ai})">✕</button>
+          </div>`;
+        }
+      });
+      attsHtml += `</div></div>`;
+    }
+
+    html += `
+    <div class="card">
+      <div class="card-header" onclick="toggleBody('body-${s}-${realIdx}', 'chev-${s}-${realIdx}')">
+        <div class="priority-dot ${dotClass(ep)}"></div>
+        <div class="card-main">
+          <div class="card-title">${item.title}</div>
+          <div class="card-meta">
+            <span class="tag ${tagClass(ep)}">${tLabel}</span>
+            ${extraTag}${recurTag}${dateTag}
+            ${atts.length ? `<span class="tag tag-blue">📎 ${atts.length}</span>` : ''}
+          </div>
+        </div>
+        <span class="card-chevron" id="chev-${s}-${realIdx}">▼</span>
+      </div>
+      <div class="card-body" id="body-${s}-${realIdx}">
+        <div class="card-body-inner">
+          <textarea placeholder="Notes, contacts, références…" onchange="updateNotes('${s}',${realIdx},this.value)">${item.notes||''}</textarea>
+          ${attsHtml}
+          <div class="attachments-area">
+            <input type="file" class="attach-input" id="attach-${s}-${realIdx}" multiple accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.txt" onchange="handleAttach('${s}',${realIdx},this)">
+            <button class="btn-add-attach" onclick="document.getElementById('attach-${s}-${realIdx}').click()">📎 Ajouter un document / photo</button>
+          </div>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-done" onclick="markDone('${s}',${realIdx})">✓ Réglé</button>
+          <button class="btn btn-del" onclick="deleteItem('${s}',${realIdx})">Supprimer</button>
+        </div>
+      </div>
+    </div>`;
+  });
+
+  if (done.length) {
+    const showing = showDoneMap[s];
+    html += `<button class="show-done-btn" onclick="toggleShowDone('${s}')">${showing ? '▲ Masquer' : '▼ Voir'} les éléments réglés (${done.length})</button>`;
+    if (showing) {
+      items.forEach((item, realIdx) => {
+        if (!item.done) return;
+        html += `<div class="card done-card">
+          <div class="card-header">
+            <div class="priority-dot dot-ok"></div>
+            <div class="card-main"><div class="card-title">${item.title}</div><div class="card-meta"><span class="tag tag-ok">Réglé</span></div></div>
+            <button class="btn" style="font-size:11px" onclick="undoDone('${s}',${realIdx})">Rouvrir</button>
+          </div>
+        </div>`;
+      });
+    }
+  }
+  el.innerHTML = html;
+}
+
+function renderOverview() {
+  let urgent=0, warning=0, total=0, done=0, upcoming=[];
+  SECTIONS.forEach(s => {
+    (data[s]||[]).forEach(item => {
+      if (item.done) { done++; return; }
+      total++;
+      const ep = effectivePriority(item);
+      if (ep === 'urgent') urgent++;
+      else if (ep === 'warning') warning++;
+      const d = daysUntil(item.date);
+      if (d !== null && d >= 0 && d <= 30) upcoming.push({...item, section:s, days:d, ep});
+    });
+  });
+
+  document.getElementById('stat-urgent').textContent = urgent;
+  document.getElementById('stat-warning').textContent = warning;
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-done').textContent = done;
+
+  // nav badges
+  SECTIONS.forEach(s => {
+    const btn = document.getElementById('nav-' + s);
+    if (!btn) return;
+    btn.querySelectorAll('.nav-badge').forEach(b => b.remove());
+    const n = (data[s]||[]).filter(i => !i.done && effectivePriority(i) === 'urgent').length;
+    if (n) {
+      const badge = document.createElement('span');
+      badge.className = 'nav-badge';
+      badge.textContent = n;
+      btn.appendChild(badge);
+    }
+  });
+
+  upcoming.sort((a,b) => a.days - b.days);
+  const ul = document.getElementById('upcomingList');
+  if (!upcoming.length) {
+    ul.innerHTML = `<div class="empty"><div class="empty-icon">📅</div>Aucune échéance dans les 30 prochains jours</div>`;
+    return;
+  }
+  ul.innerHTML = upcoming.map(u => {
+    const dayTxt = u.days === 0 ? 'Auj.' : `J-${u.days}`;
+    return `<div class="upcoming-item">
+      <span class="upcoming-name"><span class="tag ${tagClass(u.ep)}" style="margin-right:6px">${dayTxt}</span>${u.title}</span>
+      <span class="upcoming-date">${fmt(u.date)}</span>
+    </div>`;
+  }).join('');
+}
+
+function renderAll() {
+  SECTIONS.forEach(renderSection);
+  renderOverview();
+}
+
+// ══════════════════════════════════════════
+// ACTIONS
+// ══════════════════════════════════════════
+function addItem(s) {
+  const title = (document.getElementById(s+'-title')?.value||'').trim();
+  if (!title) { showToast('Donne un titre !'); return; }
+  const item = {
+    title,
+    date:      document.getElementById(s+'-date')?.value || '',
+    priority:  document.getElementById(s+'-priority')?.value || 'warning',
+    notes:     document.getElementById(s+'-notes')?.value || '',
+    done: false,
+    attachments: [],
+  };
+  if (document.getElementById(s+'-montant'))    item.montant    = document.getElementById(s+'-montant').value;
+  if (document.getElementById(s+'-recurrence')) item.recurrence = document.getElementById(s+'-recurrence').value;
+  data[s].push(item);
+  // reset
+  ['title','date','notes','montant'].forEach(f => { const e=document.getElementById(s+'-'+f); if(e) e.value=''; });
+  const pr = document.getElementById(s+'-priority'); if(pr) pr.selectedIndex=1;
+  const rc = document.getElementById(s+'-recurrence'); if(rc) rc.selectedIndex=0;
+  document.getElementById('form-'+s)?.classList.remove('open');
+  saveData();
+  showToast('✅ Ajouté !');
+}
+
+function markDone(s, idx)  { data[s][idx].done = true;  saveData(); showToast('✓ Marqué comme réglé'); }
+function undoDone(s, idx)  { data[s][idx].done = false; saveData(); }
+function deleteItem(s, idx) {
+  if (!confirm('Supprimer cet élément ?')) return;
+  data[s].splice(idx,1); saveData(); showToast('Supprimé');
+}
+function updateNotes(s, idx, v) { data[s][idx].notes = v; saveData(); }
+function toggleShowDone(s) { showDoneMap[s] = !showDoneMap[s]; renderSection(s); }
+
+function toggleBody(bodyId, chevId) {
+  const body = document.getElementById(bodyId);
+  const chev = document.getElementById(chevId);
+  if (!body) return;
+  body.classList.toggle('open');
+  if (chev) chev.classList.toggle('open');
+}
+
+function toggleForm(id) {
+  document.getElementById(id)?.classList.toggle('open');
+}
+
+// ══════════════════════════════════════════
+// ATTACHMENTS
+// ══════════════════════════════════════════
+function handleAttach(s, idx, input) {
+  const files = Array.from(input.files);
+  if (!files.length) return;
+  const item = data[s][idx];
+  if (!item.attachments) item.attachments = [];
+
+  let pending = files.length;
+  files.forEach(file => {
+    if (file.size > 5 * 1024 * 1024) {
+      showToast(`⚠️ ${file.name} trop lourd (max 5 Mo)`);
+      pending--; if (!pending) saveData();
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = e => {
+      item.attachments.push({ name: file.name, type: file.type, data: e.target.result });
+      pending--;
+      if (!pending) { saveData(); showToast(`📎 ${files.length} fichier(s) joint(s)`); }
+    };
+    reader.readAsDataURL(file);
+  });
+  input.value = '';
+}
+
+function delAttachment(event, s, idx, ai) {
+  event.stopPropagation();
+  if (!confirm('Supprimer ce document ?')) return;
+  data[s][idx].attachments.splice(ai,1);
+  saveData();
+}
+
+// ══════════════════════════════════════════
+// LIGHTBOX
+// ══════════════════════════════════════════
+function openLightbox(s, idx, ai) {
+  const att = data[s][idx].attachments[ai];
+  if (!att || !att.type.startsWith('image/')) return;
+  document.getElementById('lightbox-img').src = att.data;
+  document.getElementById('lightbox-filename').textContent = att.name;
+  document.getElementById('lightbox').classList.add('open');
+}
+function closeLightbox() { document.getElementById('lightbox').classList.remove('open'); }
+
+// ══════════════════════════════════════════
+// EXPORT / IMPORT
+// ══════════════════════════════════════════
+function exportData() {
+  const blob = new Blob([JSON.stringify({v:2, exported: new Date().toISOString(), data}, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `monadmin-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  closeModal();
+  showToast('📤 Sauvegarde exportée !');
+}
+
+function importData(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (!parsed.data) throw new Error();
+      if (!confirm('Importer cette sauvegarde ? Les données actuelles seront remplacées.')) return;
+      data = parsed.data;
+      SECTIONS.forEach(s => { if (!data[s]) data[s] = []; });
+      saveData();
+      closeModal();
+      showToast('📥 Données importées !');
+    } catch {
+      showToast('❌ Fichier invalide');
+    }
+  };
+  reader.readAsText(file);
+  input.value = '';
+}
+
+// ══════════════════════════════════════════
+// MODAL
+// ══════════════════════════════════════════
+function openModal()  { document.getElementById('modal-overlay').classList.add('open'); }
+function closeModal(e) {
+  if (!e || e.target === document.getElementById('modal-overlay'))
+    document.getElementById('modal-overlay').classList.remove('open');
+}
+
+// ══════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ══════════════════════════════════════════
+// PWA INSTALL
+// ══════════════════════════════════════════
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredInstall = e;
+  document.getElementById('install-banner').classList.add('show');
+});
+
+document.getElementById('btn-install').addEventListener('click', async () => {
+  if (!deferredInstall) return;
+  deferredInstall.prompt();
+  const { outcome } = await deferredInstall.userChoice;
+  if (outcome === 'accepted') {
+    document.getElementById('install-banner').classList.remove('show');
+    showToast('✅ Appli installée !');
+  }
+  deferredInstall = null;
+});
+
+window.addEventListener('appinstalled', () => {
+  document.getElementById('install-banner').classList.remove('show');
+});
+
+// ══════════════════════════════════════════
+// SERVICE WORKER
+// ══════════════════════════════════════════
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+loadData();
+renderAll();
+
+const now = new Date();
+document.getElementById('dateNow').textContent = now.toLocaleDateString('fr-FR', {weekday:'short', day:'numeric', month:'short'});
+setInterval(() => {
+  document.getElementById('dateNow').textContent = new Date().toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'});
+}, 60000);
+</script>
+</body>
+</html>
